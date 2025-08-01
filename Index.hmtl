@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Months Between Dates</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min
+<body>
+  <div class="container mt-5">
+    <div class="card shadow">
+      <div class="card-body">
+        <h3 class="card-title mb-4">Calculate Months Between Dates</h3>
+        <form id="dateForm">
+          <div class="mb-3">
+            <label for="startDate" class="form-label">Start Date (DD-MM-YYYY):</label>
+            <input type="text" class="form-control" id="startDate" placeholder="e.g. 15-01-2023" required>
+          </div>
+          <div class="mb-3">
+            <label for="endDate" class="form-label">End Date (DD-MM-YYYY):</label>
+            <input type="text" class="form-control" id="endDate" placeholder="e.g. 01-08-2025" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Calculate</button>
+        </form>
+        <div class="alert mt-4 d-none" id="result"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function parseDate(dateStr) {
+      const [day, month, year] = dateStr.split('-').map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function calculateMonths(start, end) {
+      let months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+      if (end.getDate() < start.getDate()) months--;
+      return months;
+    }
+
+    document.getElementById('dateForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const startStr = document.getElementById('startDate').value;
+      const endStr = document.getElementById('endDate').value;
+      const resultDiv = document.getElementById('result');
+
+      try {
+        const startDate = parseDate(startStr);
+        const endDate = parseDate(endStr);
+
+        if (isNaN(startDate) || isNaN(endDate)) {
+          throw new Error("Invalid date format.");
+        }
+
+        if (startDate > endDate) {
+          resultDiv.className = "alert alert-danger mt-4";
+          resultDiv.textContent = "Error: Start date must be earlier than end date.";
+        } else {
+          const months = calculateMonths(startDate, endDate);
+          resultDiv.className = "alert alert-success mt-4";
+          resultDiv.textContent = `Months between ${startStr} and ${endStr}: ${months}`;
+        }
+
+        resultDiv.classList.remove("d-none");
+      } catch (err) {
+        resultDiv.className = "alert alert-warning mt-4";
+        resultDiv.textContent = `Error: ${err.message}`;
+        resultDiv.classList.remove("d-none");
+      }
+    });
+  </script>
+</body>
+</html>
